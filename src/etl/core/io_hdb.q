@@ -62,11 +62,6 @@
 / the sym mutex, and its end-of-day sort, merge and reload hold the root
 / exclusively. Backfills never write today's partition.
 / .
-/ ON PEACHQ. Since v0.92 PeachQ upserts onto a splayed table, sorts one with
-/ xasc, keeps on-disk attributes and has .Q.chk, so it writes and finishes
-/ exactly as KDB-X does. Only compression differs: it has no -19!, so
-/ finish leaves a table with a column override uncompressed (write_triple).
-
 / Is this PeachQ? The one test this tree uses for it, as uqs's own
 / (python/uqs/src/uqs/interpreter.py): PeachQ defines .pq.load_natives.
 .qetl.io.on_peachq:not -7h=type @[value;`.pq.load_natives;{0N}]
@@ -636,14 +631,10 @@
 
 / Private: what this partition is compressed with when it is finished: the
 / table's write-time triple, or the empty list; refused where the policy module is
-/ not loaded. On PeachQ v0.92 the sort compresses under .z.zd as on KDB-X, but -19!
-/ is 'nyi, and a column override is applied with it (.qetl.compression.apply_columns,
-/ #2153): so there a table with an override is left uncompressed rather than
-/ compressed only in part.
+/ not loaded. The sort uses .z.zd and apply_columns rewrites overrides with -19!.
 / @private
 .qetl.io.write_triple:{[tbl;part]
     .qetl.io.require_module["the compression of ",string tbl;`.qetl.compression`for_write;"src/etl/core/compression.q"];
-    if[.qetl.io.on_peachq and count .qetl.compression.column_triples tbl; :()];
     .qetl.compression.for_write[tbl;part]}
 
 / Private: sort and attribute these partitions of `root`, fill every

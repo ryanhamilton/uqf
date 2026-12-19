@@ -369,7 +369,8 @@ jobs:
           release="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$GITHUB_WORKSPACE/scripts/peachq/pin.json")"
           cd "$RUNNER_TEMP"
           mkdir peachq
-          curl -fsSL "https://github.com/peachq-org/peachq/releases/download/${release}/peachq-linux-x86_64.tar.gz" | tar -xz -C peachq
+          # The glibc build can load libzstd for the compression tests.
+          curl -fsSL "https://github.com/peachq-org/peachq/releases/download/${release}/peachq-linux-x86_64-glibc.tar.gz" | tar -xz -C peachq
           printf 'exit 0\n' > peachq-smoke.q
           peachq/q peachq-smoke.q -q
           echo "PEACHQ_BIN=$RUNNER_TEMP/peachq/q" >> "$GITHUB_ENV"
